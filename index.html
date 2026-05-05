@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Tank Movement WASD</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: white;
+      font-family: Arial;
+
+      background: url("bg.jpeg") no-repeat center center;
+      background-size: cover;
+    }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Canvas */
+    canvas {
+      position: relative;
+      z-index: 2;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Load gambar tank
+    const tankImg = new Image();
+    tankImg.src = "tank.png";
+
+    // Data tank
+    let tank = {
+      x: canvas.width / 2,
+      y: canvas.height - 100,
+      width: 60,
+      height: 60,
+      speed: 5
+    };
+
+    // Kontrol
+    let keys = {};
+
+    document.addEventListener("keydown", (e) => {
+      keys[e.key.toLowerCase()] = true;
+    });
+
+    document.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // Update (gerakan saja)
+    function update() {
+      if (keys["w"]) tank.y -= tank.speed;
+      if (keys["s"]) tank.y += tank.speed;
+      if (keys["a"]) tank.x -= tank.speed;
+      if (keys["d"]) tank.x += tank.speed;
+
+      // Batas layar
+      if (tank.x < 0) tank.x = 0;
+      if (tank.y < 0) tank.y = 0;
+      if (tank.x + tank.width > canvas.width)
+        tank.x = canvas.width - tank.width;
+      if (tank.y + tank.height > canvas.height)
+        tank.y = canvas.height - tank.height;
+    }
+
+    // Gambar
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.drawImage(tankImg, tank.x, tank.y, tank.width, tank.height);
+    }
+
+    // Loop
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Start setelah gambar load
+    tankImg.onload = () => {
+      gameLoop();
+    };
+  </script>
+
+</body>
+
+</html>
